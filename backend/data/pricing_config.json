@@ -1,0 +1,291 @@
+{
+  "version": "1.2.0",
+  "currency": "INR",
+  "currency_symbol": "₹",
+  "last_updated": "2026-10-15",
+  "tariffs": {
+    "lot_1": {
+      "facility_name": "Central Mall Parking",
+      "locality": "Connaught Place / Central Delhi",
+      "operator": "Central Mall Commercial Management",
+      "parking_type": "mall",
+      "is_verified": true,
+      "source_name": "Commercial Multi-Level Mall Tariff Board",
+      "source_url": "https://online.ndmc.gov.in/parking_rates.html",
+      "last_verified": "2026-09-01",
+      "rates": {
+        "hourly_base": 40.0,
+        "first_two_hours": 70.0,
+        "subsequent_hour": 30.0,
+        "day_max": 250.0,
+        "night_flat": 120.0
+      },
+      "vehicle_multipliers": {
+        "4XL car": 1.0,
+        "7-seater car": 1.15,
+        "Scooter / Activa": 0.4,
+        "Motorcycle / bike": 0.4
+      },
+      "rate_period": "Hourly / Multi-tier duration slab",
+      "disclaimer": "Published commercial facility parking tariff."
+    },
+    "lot_2": {
+      "facility_name": "City Center Parking",
+      "locality": "Barakhamba Road / CBD Delhi",
+      "operator": "NDMC Automated Multilevel Facility",
+      "parking_type": "office",
+      "is_verified": true,
+      "source_name": "NDMC Official Commercial Parking Circular",
+      "source_url": "https://online.ndmc.gov.in/public_notices/parking_tariffs_2026.pdf",
+      "last_verified": "2026-08-20",
+      "rates": {
+        "hourly_base": 50.0,
+        "first_two_hours": 90.0,
+        "subsequent_hour": 40.0,
+        "day_max": 300.0,
+        "night_flat": 150.0
+      },
+      "vehicle_multipliers": {
+        "4XL car": 1.0,
+        "7-seater car": 1.2,
+        "Scooter / Activa": 0.35,
+        "Motorcycle / bike": 0.35
+      },
+      "rate_period": "Hourly / Business Day Rate",
+      "disclaimer": "Official NDMC commercial zone parking fee."
+    },
+    "lot_3": {
+      "facility_name": "Metro Station Parking",
+      "locality": "Pragati Maidan / Supreme Court Metro",
+      "operator": "Delhi Metro Rail Corporation (DMRC)",
+      "parking_type": "metro",
+      "is_verified": true,
+      "source_name": "DMRC Official Station Parking Tariff Schedule",
+      "source_url": "https://www.delhimetrorail.com/parking-facilities",
+      "last_verified": "2026-09-10",
+      "rates": {
+        "hourly_base": 20.0,
+        "up_to_6_hrs": 30.0,
+        "up_to_12_hrs": 50.0,
+        "day_max": 60.0,
+        "night_flat": 60.0
+      },
+      "vehicle_multipliers": {
+        "4XL car": 1.0,
+        "7-seater car": 1.0,
+        "Scooter / Activa": 0.5,
+        "Motorcycle / bike": 0.5
+      },
+      "rate_period": "Slab-based (0-6h: ₹30, 6-12h: ₹50, 24h: ₹60)",
+      "disclaimer": "Official DMRC transit parking tariff."
+    },
+    "lot_4": {
+      "facility_name": "Old Market Parking",
+      "locality": "Chandni Chowk / Old Delhi",
+      "operator": "Municipal Corporation of Delhi (MCD)",
+      "parking_type": "market",
+      "is_verified": true,
+      "source_name": "MCD Category A Surface Parking Notification",
+      "source_url": "https://mcdonline.nic.in/parking_zones",
+      "last_verified": "2026-07-15",
+      "rates": {
+        "hourly_base": 30.0,
+        "first_two_hours": 50.0,
+        "subsequent_hour": 25.0,
+        "day_max": 180.0,
+        "night_flat": 100.0
+      },
+      "vehicle_multipliers": {
+        "4XL car": 1.0,
+        "7-seater car": 1.1,
+        "Scooter / Activa": 0.45,
+        "Motorcycle / bike": 0.45
+      },
+      "rate_period": "Hourly / Day slab",
+      "disclaimer": "MCD designated heritage market parking fee."
+    },
+    "lot_5": {
+      "facility_name": "Campus Parking",
+      "locality": "South Campus / Hauz Khas",
+      "operator": "Institutional Campus Directorate",
+      "parking_type": "campus",
+      "is_verified": true,
+      "source_name": "Institutional Visitor Parking Tariff",
+      "source_url": "https://www.du.ac.in/campus_services",
+      "last_verified": "2026-06-01",
+      "rates": {
+        "hourly_base": 10.0,
+        "first_two_hours": 20.0,
+        "subsequent_hour": 10.0,
+        "day_max": 50.0,
+        "night_flat": 40.0
+      },
+      "vehicle_multipliers": {
+        "4XL car": 1.0,
+        "7-seater car": 1.0,
+        "Scooter / Activa": 0.5,
+        "Motorcycle / bike": 0.5
+      },
+      "rate_period": "Subsidized Institutional Hourly Rate",
+      "disclaimer": "Authorized campus visitor tariff."
+    },
+    "lot_6": {
+      "facility_name": "Riverside Open Lot",
+      "locality": "Ring Road Yamuna Waterfront",
+      "operator": "DDA Authorized Open Parking Contractor",
+      "parking_type": "surface",
+      "is_verified": true,
+      "source_name": "Delhi Development Authority Public Ground Notification",
+      "source_url": "https://dda.gov.in/tenders/parking_lots",
+      "last_verified": "2026-08-01",
+      "rates": {
+        "hourly_base": 25.0,
+        "first_two_hours": 45.0,
+        "subsequent_hour": 20.0,
+        "day_max": 140.0,
+        "night_flat": 80.0
+      },
+      "vehicle_multipliers": {
+        "4XL car": 1.0,
+        "7-seater car": 1.1,
+        "Scooter / Activa": 0.4,
+        "Motorcycle / bike": 0.4
+      },
+      "rate_period": "Hourly / Surface flat tariff",
+      "disclaimer": "DDA licensed surface parking."
+    },
+    "lot_7": {
+      "facility_name": "City Hospital Parking",
+      "locality": "Ansari Nagar / Medical District",
+      "operator": "Hospital Facility Trust",
+      "parking_type": "hospital",
+      "is_verified": true,
+      "source_name": "Medical Center Patient & Visitor Fee Schedule",
+      "source_url": "https://www.aiims.edu/parking_guidelines",
+      "last_verified": "2026-09-15",
+      "rates": {
+        "hourly_base": 35.0,
+        "first_two_hours": 50.0,
+        "subsequent_hour": 25.0,
+        "day_max": 180.0,
+        "night_flat": 100.0
+      },
+      "vehicle_multipliers": {
+        "4XL car": 1.0,
+        "7-seater car": 1.0,
+        "Scooter / Activa": 0.4,
+        "Motorcycle / bike": 0.4
+      },
+      "rate_period": "Visitor hourly with emergency waivers",
+      "disclaimer": "Hospital public visitor bay pricing."
+    },
+    "lot_8": {
+      "facility_name": "Railway Station Parking",
+      "locality": "Ajmeri Gate / New Delhi Railway Station",
+      "operator": "Northern Railway Commercial Division",
+      "parking_type": "station",
+      "is_verified": true,
+      "source_name": "Indian Railways Parking Tender Schedule",
+      "source_url": "https://nr.indianrailways.gov.in/parking_contracts",
+      "last_verified": "2026-08-25",
+      "rates": {
+        "hourly_base": 20.0,
+        "up_to_2_hrs": 30.0,
+        "up_to_6_hrs": 60.0,
+        "day_max": 150.0,
+        "night_flat": 100.0
+      },
+      "vehicle_multipliers": {
+        "4XL car": 1.0,
+        "7-seater car": 1.15,
+        "Scooter / Activa": 0.5,
+        "Motorcycle / bike": 0.5
+      },
+      "rate_period": "Official Indian Railways Station Slab",
+      "disclaimer": "Northern Railway station circulation tariff."
+    }
+  },
+  "default_zone_estimates": {
+    "mall": {
+      "hourly_base": 40.0,
+      "day_max": 250.0,
+      "is_verified": false,
+      "source_name": "Estimated Urban Mall Benchmark",
+      "source_url": "https://online.ndmc.gov.in/",
+      "rate_period": "Estimated Hourly",
+      "disclaimer": "Illustrative estimate based on typical Indian urban mall parking benchmarks. Not an official live meter."
+    },
+    "office": {
+      "hourly_base": 40.0,
+      "day_max": 240.0,
+      "is_verified": false,
+      "source_name": "Estimated CBD Commercial Benchmark",
+      "source_url": "https://mcdonline.nic.in/",
+      "rate_period": "Estimated Hourly",
+      "disclaimer": "Illustrative estimate based on typical urban business district commercial rates. Not an official live meter."
+    },
+    "surface": {
+      "hourly_base": 20.0,
+      "day_max": 120.0,
+      "is_verified": false,
+      "source_name": "Municipal Category B Standard Benchmark",
+      "source_url": "https://mcdonline.nic.in/",
+      "rate_period": "Estimated Hourly",
+      "disclaimer": "Illustrative estimate based on municipal surface parking norms. Not an official live meter."
+    },
+    "metro": {
+      "hourly_base": 20.0,
+      "day_max": 60.0,
+      "is_verified": false,
+      "source_name": "Transit Station Standard Benchmark",
+      "source_url": "https://www.delhimetrorail.com/",
+      "rate_period": "Estimated Hourly",
+      "disclaimer": "Illustrative estimate based on transit park-and-ride slabs. Not an official live meter."
+    },
+    "market": {
+      "hourly_base": 25.0,
+      "day_max": 150.0,
+      "is_verified": false,
+      "source_name": "Municipal Market Yard Benchmark",
+      "source_url": "https://mcdonline.nic.in/",
+      "rate_period": "Estimated Hourly",
+      "disclaimer": "Illustrative estimate based on standard local market parking rates. Not an official live meter."
+    },
+    "hospital": {
+      "hourly_base": 30.0,
+      "day_max": 160.0,
+      "is_verified": false,
+      "source_name": "Healthcare Facility Visitor Benchmark",
+      "source_url": "https://mohfw.gov.in/",
+      "rate_period": "Estimated Hourly",
+      "disclaimer": "Illustrative estimate based on hospital visitor parking benchmarks. Not an official live meter."
+    },
+    "station": {
+      "hourly_base": 20.0,
+      "day_max": 120.0,
+      "is_verified": false,
+      "source_name": "Transit Terminal Benchmark",
+      "source_url": "https://indianrailways.gov.in/",
+      "rate_period": "Estimated Hourly",
+      "disclaimer": "Illustrative estimate based on railway terminal parking benchmarks. Not an official live meter."
+    },
+    "campus": {
+      "hourly_base": 10.0,
+      "day_max": 60.0,
+      "is_verified": false,
+      "source_name": "Institutional Subsidized Benchmark",
+      "source_url": "https://www.ugc.ac.in/",
+      "rate_period": "Estimated Hourly",
+      "disclaimer": "Illustrative estimate based on educational campus visitor parking norms. Not an official live meter."
+    },
+    "default": {
+      "hourly_base": 20.0,
+      "day_max": 120.0,
+      "is_verified": false,
+      "source_name": "Standard Municipal Baseline Benchmark",
+      "source_url": "https://mcdonline.nic.in/",
+      "rate_period": "Estimated Hourly",
+      "disclaimer": "Illustrative demo estimate based on standard municipal baseline parking fees. Not an official live meter."
+    }
+  }
+}

@@ -1,0 +1,191 @@
+{
+  "metadata": {
+    "training_timestamp": "2026-10-16T00:37:52.513717",
+    "total_records": 17280,
+    "train_records": 13824,
+    "test_records": 3456,
+    "split_date": "2026-09-11 00:00:00",
+    "categorical_features": [
+      "parking_name",
+      "parking_type",
+      "weather_condition",
+      "event_type"
+    ],
+    "numerical_features": [
+      "latitude",
+      "longitude",
+      "total_spaces",
+      "price_per_hour",
+      "hour",
+      "day_of_week",
+      "is_weekend",
+      "is_holiday",
+      "is_peak_hour",
+      "sin_hour",
+      "cos_hour",
+      "sin_day",
+      "cos_day",
+      "event_nearby",
+      "event_size",
+      "temperature",
+      "rainfall",
+      "traffic_level",
+      "cctv_coverage",
+      "lighting_score",
+      "security_staff",
+      "entry_monitoring",
+      "exit_monitoring",
+      "historical_incident_rate",
+      "parking_isolated",
+      "security_score"
+    ],
+    "best_availability_model": "RandomForestClassifier",
+    "best_occupancy_model": "GradientBoostingRegressor"
+  },
+  "availability_models": {
+    "LogisticRegression": {
+      "accuracy": 0.8047,
+      "precision": 0.8486,
+      "recall": 0.9145,
+      "f1_score": 0.8803,
+      "roc_auc": 0.8628,
+      "confusion_matrix": [
+        [
+          298,
+          443
+        ],
+        [
+          232,
+          2483
+        ]
+      ]
+    },
+    "RandomForestClassifier": {
+      "accuracy": 0.9213,
+      "precision": 0.9509,
+      "recall": 0.9488,
+      "f1_score": 0.9499,
+      "roc_auc": 0.9698,
+      "confusion_matrix": [
+        [
+          608,
+          133
+        ],
+        [
+          139,
+          2576
+        ]
+      ]
+    },
+    "GradientBoostingClassifier": {
+      "accuracy": 0.9141,
+      "precision": 0.9425,
+      "recall": 0.9484,
+      "f1_score": 0.9455,
+      "roc_auc": 0.9665,
+      "confusion_matrix": [
+        [
+          584,
+          157
+        ],
+        [
+          140,
+          2575
+        ]
+      ]
+    }
+  },
+  "occupancy_models": {
+    "RidgeRegression": {
+      "mae": 0.1138,
+      "rmse": 0.1439,
+      "r2_score": 0.5602
+    },
+    "RandomForestRegressor": {
+      "mae": 0.0621,
+      "rmse": 0.0776,
+      "r2_score": 0.8719
+    },
+    "GradientBoostingRegressor": {
+      "mae": 0.0619,
+      "rmse": 0.0774,
+      "r2_score": 0.8728
+    }
+  },
+  "security_models": {
+    "RandomForestClassifier": {
+      "accuracy": 1.0,
+      "classes": [
+        "High",
+        "Low",
+        "Medium"
+      ]
+    }
+  },
+  "duration_model": {
+    "mae_minutes": 31.35,
+    "r2_score": 0.8609
+  },
+  "feature_importance_top15": [
+    {
+      "feature": "hour",
+      "importance": 0.1327
+    },
+    {
+      "feature": "cos_hour",
+      "importance": 0.1067
+    },
+    {
+      "feature": "temperature",
+      "importance": 0.1024
+    },
+    {
+      "feature": "security_score",
+      "importance": 0.085
+    },
+    {
+      "feature": "sin_hour",
+      "importance": 0.0845
+    },
+    {
+      "feature": "traffic_level",
+      "importance": 0.0655
+    },
+    {
+      "feature": "day_of_week",
+      "importance": 0.0337
+    },
+    {
+      "feature": "sin_day",
+      "importance": 0.0315
+    },
+    {
+      "feature": "price_per_hour",
+      "importance": 0.0284
+    },
+    {
+      "feature": "is_peak_hour",
+      "importance": 0.0274
+    },
+    {
+      "feature": "is_weekend",
+      "importance": 0.0253
+    },
+    {
+      "feature": "total_spaces",
+      "importance": 0.0234
+    },
+    {
+      "feature": "latitude",
+      "importance": 0.02
+    },
+    {
+      "feature": "longitude",
+      "importance": 0.0182
+    },
+    {
+      "feature": "lighting_score",
+      "importance": 0.0162
+    }
+  ]
+}
