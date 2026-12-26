@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Sparkles, Clock, Loader2 } from 'lucide-react';
 import { api } from '../services/api';
 
@@ -22,24 +22,33 @@ export default function PredictionModal({
   const [isSimLoading, setIsSimLoading] = useState(false);
   const [simError, setSimError] = useState(null);
 
-  const loadForecast = useCallback(async () => {
-    if (!initialPlace) return;
-    setIsForecastLoading(true);
-    try {
-      const res = await api.getForecast(initialPlace.name, simHour);
-      setForecastData(res);
-    } catch (err) {
-      console.error('Failed to load forecast:', err);
-    } finally {
-      setIsForecastLoading(false);
-    }
-  }, [initialPlace, simHour]);
-
   useEffect(() => {
-    if (initialPlace && isOpen) {
-      loadForecast();
+    if (!initialPlace || !isOpen) {
+      return undefined;
     }
-  }, [initialPlace, isOpen, loadForecast]);
+
+    let cancelled = false;
+    async function loadForecast() {
+      setIsForecastLoading(true);
+      try {
+        const res = await api.getForecast(initialPlace.name, simHour);
+        if (!cancelled) {
+          setForecastData(res);
+        }
+      } catch (err) {
+        console.error('Failed to load forecast:', err);
+      } finally {
+        if (!cancelled) {
+          setIsForecastLoading(false);
+        }
+      }
+    }
+
+    loadForecast();
+    return () => {
+      cancelled = true;
+    };
+  }, [initialPlace, isOpen, simHour]);
 
   const handleRunSimulation = async (e) => {
     e.preventDefault();
@@ -139,7 +148,7 @@ export default function PredictionModal({
               <div style={{ marginBottom: '1rem' }}>
                 <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
                   Evaluates occupancy across multiple time horizons to answer:
-                  <strong style={{ color: '#fff' }}> "If I arrive later, will there be parking?"</strong>
+                  <strong style={{ color: 'var(--text-main)' }}> "If I arrive later, will there be parking?"</strong>
                 </p>
               </div>
 
@@ -173,10 +182,10 @@ export default function PredictionModal({
                   </div>
 
                   <div style={{ marginTop: '1.25rem', background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.3)', borderRadius: '8px', padding: '0.85rem' }}>
-                    <div style={{ fontWeight: 700, color: '#10b981', fontSize: '0.85rem', marginBottom: '0.25rem' }}>
+                    <div style={{ fontWeight: 700, color: 'var(--accent-emerald)', fontSize: '0.85rem', marginBottom: '0.25rem' }}>
                       Smart Recommendation Tip
                     </div>
-                    <p style={{ fontSize: '0.82rem', color: '#e2e8f0' }}>
+                    <p style={{ fontSize: '0.82rem', color: 'var(--text-main)' }}>
                       {forecastData.recommendation_tip}
                     </p>
                   </div>
@@ -331,7 +340,7 @@ export default function PredictionModal({
                       </strong>
                       <ul style={{ listStyleType: 'none', display: 'flex', flexDirection: 'column', gap: '0.35rem', paddingLeft: 0, margin: 0 }}>
                         {simResult.explanation.map((exp, idx) => (
-                          <li key={idx} style={{ color: '#cbd5e1', fontSize: '0.78rem' }}>
+                          <li key={idx} style={{ color: 'var(--text-main)', fontSize: '0.78rem' }}>
                             • <strong>{exp.factor}:</strong> {exp.detail}
                           </li>
                         ))}

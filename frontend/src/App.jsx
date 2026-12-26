@@ -7,6 +7,7 @@ import ParkingList from './components/ParkingList';
 import AvailabilityGraph from './components/AvailabilityGraph';
 import PredictionModal from './components/PredictionModal';
 import AdminDashboard from './components/AdminDashboard';
+import LoginPage from './components/LoginPage';
 import Footer from './components/Footer';
 import { api } from './services/api';
 import { BarChart3, ChevronDown, ChevronUp } from 'lucide-react';
@@ -25,10 +26,65 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [backendStatus, setBackendStatus] = useState(null);
 
+  // Authentication & Profile state
+  const [authUser, setAuthUser] = useState(() => {
+    try {
+      const saved = localStorage.getItem('smartpark_user');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [showLoginModal, setShowLoginModal] = useState(false);
+
+  // Theme state: Default LIGHT theme as requested
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem('smartpark_theme') || 'light';
+  });
+
+  // Apply theme to document element
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('smartpark_theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  };
+
   // Prediction modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState('forecast');
   const [modalPlace, setModalPlace] = useState(null);
+
+  // Validate active auth token on mount
+  useEffect(() => {
+    const token = localStorage.getItem('smartpark_token');
+    if (token) {
+      api.getMe(token)
+        .then((userData) => {
+          const userWithToken = { ...userData, access_token: token };
+          setAuthUser(userWithToken);
+          localStorage.setItem('smartpark_user', JSON.stringify(userWithToken));
+        })
+        .catch(() => {
+          // Token expired or invalid
+          localStorage.removeItem('smartpark_token');
+          localStorage.removeItem('smartpark_user');
+          setAuthUser(null);
+        });
+    }
+  }, []);
+
+  const handleLoginSuccess = (userData) => {
+    setAuthUser(userData);
+    setShowLoginModal(false);
+  };
+
+  const handleLogout = async () => {
+    await api.logout();
+    setAuthUser(null);
+  };
 
   const loadParkingData = useCallback(async (lat, lon, rad, vehicle, sort) => {
     setIsLoading(true);
@@ -53,10 +109,44 @@ export default function App() {
     }
   }, []);
 
-  // Initial mount load (runs exactly once)
+  // Initial mount load
   useEffect(() => {
-    api.checkHealth().then(setBackendStatus).catch(() => {});
-    loadParkingData(coordinates.lat, coordinates.lon, radius, selectedVehicle, sortBy);
+    let cancelled = false;
+    async function initApp() {
+      try {
+        const status = await api.checkHealth();
+        if (!cancelled) {
+          setBackendStatus(status);
+        }
+      } catch {
+        // handled by checkHealth fallback
+      }
+      try {
+        const res = await api.getRecommendations({
+          user_latitude: coordinates.lat,
+          user_longitude: coordinates.lon,
+          radius_meters: radius,
+          vehicle_type: selectedVehicle,
+          sort_by: sortBy
+        });
+        if (!cancelled && res && res.ranked_places) {
+          setPlaces(res.ranked_places);
+          if (res.ranked_places.length > 0) {
+            setSelectedPlace(res.ranked_places[0]);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load recommendations:', err);
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    }
+    initApp();
+    return () => {
+      cancelled = true;
+    };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSearchSubmit = (lat, lon, rad) => {
@@ -88,12 +178,17 @@ export default function App() {
   };
 
   return (
-    <div className="app-container">
+    <div className="app-container" data-theme={theme}>
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         backendStatus={backendStatus}
         onRefresh={() => loadParkingData(coordinates.lat, coordinates.lon, radius, selectedVehicle, sortBy)}
+        authUser={authUser}
+        onOpenLogin={() => setShowLoginModal(true)}
+        onLogout={handleLogout}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
 
       <main className="main-content">
@@ -119,44 +214,23 @@ export default function App() {
             </div>
 
             {/* Toggleable Availability Graph Section */}
-            <div style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: '1rem',
-              background: 'var(--bg-card)',
-              padding: '0.65rem 1rem',
-              borderRadius: '8px',
-              border: '1px solid var(--border-color)'
-            }}>
+            <div className="graph-toggle-bar">
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <BarChart3 size={18} color="#06b6d4" />
-                <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#fff' }}>
+                <BarChart3 size={18} color="var(--accent-blue)" />
+                <span className="graph-toggle-title">
                   Parking Availability Dashboard & Diurnal Projections
                 </span>
-                <span style={{ fontSize: '0.72rem', background: 'rgba(6,182,212,0.15)', color: '#06b6d4', padding: '2px 6px', borderRadius: '4px', fontWeight: 600 }}>
+                <span className="badge-tag">
                   Interactive Graph
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAvailabilityGraph(!showAvailabilityGraph)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.35rem',
-                  background: 'rgba(255,255,255,0.06)',
-                  border: '1px solid var(--border-color)',
-                  color: '#e2e8f0',
-                  padding: '0.35rem 0.75rem',
-                  borderRadius: '6px',
-                  fontSize: '0.78rem',
-                  fontWeight: 600,
-                  cursor: 'pointer'
-                }}
+                className="btn-toggle-graph"
               >
                 {showAvailabilityGraph ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                {showAvailabilityGraph ? 'Hide Graph' : 'Show Graph'}
+                <span>{showAvailabilityGraph ? 'Hide Graph' : 'Show Graph'}</span>
               </button>
             </div>
 
@@ -193,11 +267,22 @@ export default function App() {
             </div>
           </div>
         ) : (
-          <AdminDashboard />
+          <AdminDashboard
+            authUser={authUser}
+            onOpenLogin={() => setShowLoginModal(true)}
+          />
         )}
       </main>
 
       <Footer />
+
+      {/* Login & Registration Modal */}
+      {showLoginModal && (
+        <LoginPage
+          onLoginSuccess={handleLoginSuccess}
+          onBackToDriver={() => setShowLoginModal(false)}
+        />
+      )}
 
       {/* Prediction & Forecast Modal */}
       <PredictionModal

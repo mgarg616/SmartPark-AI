@@ -31,6 +31,27 @@ frontend/.vite/
 .env
 .env.local
 *.log
+backend/data/.jwt_secret
+backend/data/users.json
+
+# IDE & Local Workspace
+.vscode/
+.idea/
+
+# Local Academic Reports, Presentations & Generator Scripts (kept local only)
+SmartPark_AI_Final_Project_Report/
+presentation/
+*.pptx
+backend/scripts/build_chapters_*.py
+backend/scripts/convert_docx_to_pdf.py
+backend/scripts/generate_10_out_of_10_report.py
+backend/scripts/generate_18page_figures.py
+backend/scripts/generate_complete_report_docx.py
+backend/scripts/generate_complete_report_pdf.py
+backend/scripts/generate_presentation.py
+backend/scripts/generate_report_audit_docx.py
+backend/scripts/generate_report_figures.py
+backend/scripts/report_builder_utils.py
 
 # OS
 Thumbs.db

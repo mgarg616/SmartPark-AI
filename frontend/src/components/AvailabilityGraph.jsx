@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { BarChart3, Clock, Sparkles, Navigation, Layers, ShieldCheck, AlertCircle, RefreshCw } from 'lucide-react';
+import { BarChart3, Clock, Layers, AlertCircle, RefreshCw } from 'lucide-react';
 import { api } from '../services/api';
 
 export default function AvailabilityGraph({ coordinates, radius, vehicleType }) {
@@ -17,7 +17,7 @@ export default function AvailabilityGraph({ coordinates, radius, vehicleType }) 
         latitude: coordinates.lat,
         longitude: coordinates.lon,
         radius: radius,
-        hour: h !== undefined ? h : selectedHour,
+        hour: h,
         vehicle_type: vehicleType
       });
       setGraphData(res);
@@ -27,11 +27,35 @@ export default function AvailabilityGraph({ coordinates, radius, vehicleType }) 
     } finally {
       setIsLoading(false);
     }
-  }, [coordinates.lat, coordinates.lon, radius, selectedHour, vehicleType]);
+  }, [coordinates.lat, coordinates.lon, radius, vehicleType]);
 
   useEffect(() => {
-    fetchGraphData(selectedHour);
-  }, [coordinates.lat, coordinates.lon, radius, vehicleType]);
+    let cancelled = false;
+    async function loadInitialGraph() {
+      try {
+        const res = await api.getAvailabilityGraph({
+          latitude: coordinates.lat,
+          longitude: coordinates.lon,
+          radius: radius,
+          hour: selectedHour,
+          vehicle_type: vehicleType
+        });
+        if (!cancelled) {
+          setGraphData(res);
+          setError(null);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          console.error('Failed to load availability graph:', err);
+          setError(err.message || 'Failed to load availability graph.');
+        }
+      }
+    }
+    loadInitialGraph();
+    return () => {
+      cancelled = true;
+    };
+  }, [coordinates.lat, coordinates.lon, radius, selectedHour, vehicleType]);
 
   const handleHourChange = (newHour) => {
     setSelectedHour(newHour);
@@ -60,8 +84,8 @@ export default function AvailabilityGraph({ coordinates, radius, vehicleType }) 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.25rem' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <BarChart3 size={20} color="#06b6d4" />
-            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, margin: 0, color: '#fff' }}>
+            <BarChart3 size={20} color="var(--accent-cyan)" />
+            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
               Interactive Parking Availability by Location
             </h3>
           </div>
@@ -79,10 +103,10 @@ export default function AvailabilityGraph({ coordinates, radius, vehicleType }) 
               alignItems: 'center',
               gap: '0.35rem',
               padding: '0.4rem 0.75rem',
-              background: 'rgba(255,255,255,0.06)',
+              background: 'var(--bg-secondary)',
               border: '1px solid var(--border-color)',
               borderRadius: '6px',
-              color: '#e2e8f0',
+              color: 'var(--text-main)',
               fontSize: '0.8rem',
               cursor: 'pointer'
             }}
@@ -95,7 +119,7 @@ export default function AvailabilityGraph({ coordinates, radius, vehicleType }) 
 
       {/* Arrival Time Slider Bar */}
       <div style={{
-        background: 'var(--bg-primary)',
+        background: 'var(--bg-subtle)',
         padding: '0.85rem 1rem',
         borderRadius: '8px',
         border: '1px solid var(--border-color)',
@@ -103,13 +127,13 @@ export default function AvailabilityGraph({ coordinates, radius, vehicleType }) 
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <Clock size={16} color="#3b82f6" />
-            <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#fff' }}>Target Arrival Time:</span>
+            <Clock size={16} color="var(--accent-blue)" />
+            <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-main)' }}>Target Arrival Time:</span>
             <span style={{
               fontSize: '0.85rem',
               fontWeight: 800,
-              color: '#38bdf8',
-              background: 'rgba(56,189,248,0.12)',
+              color: 'var(--accent-cyan)',
+              background: 'rgba(2,132,199,0.12)',
               padding: '2px 8px',
               borderRadius: '4px'
             }}>
@@ -146,33 +170,51 @@ export default function AvailabilityGraph({ coordinates, radius, vehicleType }) 
       </div>
 
       {/* Summary KPI Badges */}
+      {error && (
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '0.5rem',
+          padding: '0.65rem 0.85rem',
+          marginBottom: '1rem',
+          borderRadius: '8px',
+          background: 'rgba(244,63,94,0.12)',
+          border: '1px solid rgba(244,63,94,0.3)',
+          color: '#fb7185',
+          fontSize: '0.8rem'
+        }}>
+          <AlertCircle size={15} />
+          <span>{error}</span>
+        </div>
+      )}
+
       <div style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
         gap: '0.75rem',
         marginBottom: '1.25rem'
       }}>
-        <div style={{ background: 'var(--bg-primary)', padding: '0.65rem 0.85rem', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
+        <div style={{ background: 'var(--bg-subtle)', padding: '0.65rem 0.85rem', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
           <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Facilities Evaluated</div>
-          <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#fff' }}>{summary.total_facilities || 0}</div>
-          <div style={{ fontSize: '0.68rem', color: '#06b6d4' }}>{summary.monitored_count || 0} Monitored with ML</div>
+          <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-main)' }}>{summary.total_facilities || 0}</div>
+          <div style={{ fontSize: '0.68rem', color: 'var(--accent-cyan)' }}>{summary.monitored_count || 0} Monitored with ML</div>
         </div>
 
-        <div style={{ background: 'var(--bg-primary)', padding: '0.65rem 0.85rem', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
+        <div style={{ background: 'var(--bg-subtle)', padding: '0.65rem 0.85rem', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
           <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Total Area Bays</div>
-          <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#fff' }}>{(summary.total_capacity || 0).toLocaleString()}</div>
+          <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text-main)' }}>{(summary.total_capacity || 0).toLocaleString()}</div>
           <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>Within {(radius / 1000).toFixed(1)} km radius</div>
         </div>
 
-        <div style={{ background: 'var(--bg-primary)', padding: '0.65rem 0.85rem', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
+        <div style={{ background: 'var(--bg-subtle)', padding: '0.65rem 0.85rem', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
           <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Expected Free Spaces</div>
-          <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#10b981' }}>{(summary.total_available || 0).toLocaleString()}</div>
-          <div style={{ fontSize: '0.68rem', color: '#10b981' }}>At {selectedHour}:00 arrival</div>
+          <div style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--accent-emerald)' }}>{(summary.total_available || 0).toLocaleString()}</div>
+          <div style={{ fontSize: '0.68rem', color: 'var(--accent-emerald)' }}>At {selectedHour}:00 arrival</div>
         </div>
 
-        <div style={{ background: 'var(--bg-primary)', padding: '0.65rem 0.85rem', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
+        <div style={{ background: 'var(--bg-subtle)', padding: '0.65rem 0.85rem', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
           <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Projected Area Occupancy</div>
-          <div style={{ fontSize: '1.2rem', fontWeight: 800, color: (summary.average_occupancy_rate || 0) > 0.7 ? '#f43f5e' : '#38bdf8' }}>
+          <div style={{ fontSize: '1.2rem', fontWeight: 800, color: (summary.average_occupancy_rate || 0) > 0.7 ? 'var(--accent-rose)' : 'var(--accent-blue)' }}>
             {Math.round((summary.average_occupancy_rate || 0) * 100)}%
           </div>
           <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>Aggregate average</div>
@@ -192,7 +234,7 @@ export default function AvailabilityGraph({ coordinates, radius, vehicleType }) 
               padding: '0.2rem 0.55rem',
               borderRadius: '4px',
               border: 'none',
-              background: filterType === t ? 'var(--accent-blue)' : 'rgba(255,255,255,0.06)',
+              background: filterType === t ? 'var(--accent-blue)' : 'var(--bg-subtle)',
               color: filterType === t ? '#fff' : 'var(--text-muted)',
               cursor: 'pointer',
               fontWeight: 600,
@@ -207,16 +249,16 @@ export default function AvailabilityGraph({ coordinates, radius, vehicleType }) 
       {/* Comparative Facility Breakdown Bars */}
       <div style={{ marginBottom: '1.5rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-          <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#e2e8f0' }}>
+          <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-main)' }}>
             Facility Availability Comparison (At {selectedHour}:00)
           </span>
           <div style={{ display: 'flex', gap: '1rem', fontSize: '0.72rem' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-              <span style={{ width: '10px', height: '10px', background: '#10b981', borderRadius: '2px', display: 'inline-block' }}></span>
+              <span style={{ width: '10px', height: '10px', background: 'var(--accent-emerald)', borderRadius: '2px', display: 'inline-block' }}></span>
               Available Spaces
             </span>
             <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-              <span style={{ width: '10px', height: '10px', background: '#f43f5e', borderRadius: '2px', display: 'inline-block' }}></span>
+              <span style={{ width: '10px', height: '10px', background: 'var(--accent-rose)', borderRadius: '2px', display: 'inline-block' }}></span>
               Occupied Spaces
             </span>
           </div>
@@ -238,14 +280,14 @@ export default function AvailabilityGraph({ coordinates, radius, vehicleType }) 
 
               return (
                 <div key={fac.id} style={{
-                  background: 'var(--bg-primary)',
+                  background: 'var(--bg-subtle)',
                   borderRadius: '8px',
                   padding: '0.75rem 1rem',
-                  border: '1px solid rgba(255,255,255,0.06)'
+                  border: '1px solid var(--border-color)'
                 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.4rem', flexWrap: 'wrap', gap: '0.5rem' }}>
                     <div>
-                      <strong style={{ fontSize: '0.88rem', color: '#fff' }}>{fac.parking_name}</strong>
+                      <strong style={{ fontSize: '0.88rem', color: 'var(--text-main)' }}>{fac.parking_name}</strong>
                       <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginTop: '0.15rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                         <span style={{ textTransform: 'capitalize' }}>• {fac.parking_type}</span>
                         <span>• ₹{fac.hourly_rate}/hr</span>
@@ -311,14 +353,14 @@ export default function AvailabilityGraph({ coordinates, radius, vehicleType }) 
 
       {/* 24-Hour Diurnal Curve Forecast */}
       <div style={{
-        background: 'var(--bg-primary)',
+        background: 'var(--bg-subtle)',
         borderRadius: '8px',
         padding: '1rem',
         border: '1px solid var(--border-color)'
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
           <div>
-            <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#e2e8f0' }}>
+            <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-main)' }}>
               24-Hour Diurnal Occupancy Profile Forecast
             </span>
             <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>

@@ -55,10 +55,43 @@ def geocode_location(
     try:
         results_raw = discovery_service.geocode_place(query)
         results = [GeocodeResult(**item) for item in results_raw]
+
+        if not results:
+            return GeocodeResponse(
+                success=False,
+                query=query,
+                results=[],
+                is_ambiguous=False,
+                diagnostic=(
+                    f"We couldn't find \"{query}\" in map data. "
+                    "Try adding the city name (e.g. 'Verka Chowk, Ludhiana, Punjab') "
+                    "or check the spelling. If the exact landmark is missing from "
+                    "OpenStreetMap, a broader area (city/district) will be offered instead."
+                )
+            )
+
+        # Ambiguous: >1 result that differ by city (rough check on lat difference)
+        is_ambiguous = len(results) > 1 and (
+            max(r.latitude for r in results) - min(r.latitude for r in results) > 0.05
+            or max(r.longitude for r in results) - min(r.longitude for r in results) > 0.05
+        )
+
+        # If any result is a broader match, note it
+        has_broader = any(r.is_broader_match for r in results)
+        diagnostic = None
+        if has_broader and results:
+            diagnostic = (
+                f"The exact place \"{query}\" was not found in OpenStreetMap. "
+                f"Showing the nearest matching area: {results[0].display_name.split(',')[0]}. "
+                "You can still search for parking here."
+            )
+
         return GeocodeResponse(
             success=True,
             query=query,
-            results=results
+            results=results,
+            is_ambiguous=is_ambiguous,
+            diagnostic=diagnostic
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Geocoding failed: {str(e)}")

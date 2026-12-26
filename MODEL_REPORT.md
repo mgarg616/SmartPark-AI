@@ -1,7 +1,7 @@
 # SMARTPARK AI — MACHINE LEARNING MODEL REPORT
 
 **Model Version**: 1.0.0 (Production Candidate)  
-**Dataset**: `smartpark_synthetic_dataset.csv` (17,305 rows, 34 columns)  
+**Dataset**: `smartpark_synthetic_dataset.csv` (17,305 raw records, 17,280 clean deduplicated observations used for ML training, 34 columns)  
 **Validation Strategy**: Chronological Time-Based Split (First 80% Train: 13,824 records; Last 20% Test: 3,456 records)  
 **Split Timestamp Boundary**: `2026-09-11 00:00:00`  
 **Zero Data-Leakage Guarantee**: Direct target proxies (`occupied_spaces`, `available_spaces`, `availability_ratio`) are strictly excluded from input feature vectors.
@@ -53,11 +53,16 @@ Evaluated on 3,456 chronological holdout test records:
 | **Gradient Boosting Classifier** | 91.41% | 0.9425 | 0.9484 | 0.9455 | 0.9665 | Runner-up |
 | **Random Forest Classifier (Selected)** | **92.13%** | **0.9509** | **0.9488** | **0.9499** | **0.9698** | **Production Champion** |
 
-#### Confusion Matrix for Random Forest (Test Set):
-- True Negatives (Correctly predicted constrained): 542
-- False Positives: 134
-- False Negatives: 138
-- True Positives (Correctly predicted available): 2,642
+#### Confusion Matrix for Random Forest (Test Set - 3,456 Records):
+- True Negatives (Class 0: Correctly predicted constrained/full): **608**
+- False Positives (Class 0 predicted as 1): **133**
+- False Negatives (Class 1 predicted as 0): **139**
+- True Positives (Class 1: Correctly predicted available): **2,576**
+
+*Holdout Class Distribution Verification:*
+- Actual Available ($Y=1$ in test set): $139 + 2,576 = 2,715$ records (78.56%)
+- Actual Constrained ($Y=0$ in test set): $608 + 133 = 741$ records (21.44%)
+- Total Holdout Evaluated: $2,715 + 741 = 3,456$ records (chronological holdout of 17,280 clean records).
 
 ---
 
@@ -78,7 +83,8 @@ The Gradient Boosting Regressor demonstrates exceptional accuracy, predicting oc
 ### 3.3 Security Risk Classifier & Duration Regressor
 
 - **Security Risk Classifier (Random Forest)**:
-  - Accuracy: **100.0%** across classes (`Low`, `Medium`, `High`), confirming security risk is directly derivable from facility infrastructure attributes (`security_score`, `historical_incident_rate`, `cctv_coverage`, `security_staff`).
+  - Accuracy: **100.0%** across classes (`Low`, `Medium`, `High`).
+  - *Academic Integrity & Data Provenance Notice*: The 100.0% holdout accuracy is an expected artifact of synthetic dataset construction rather than an empirical generalization guarantee. In the research dataset, the `security_risk` labels were assigned via deterministic threshold formulas on physical security indicators (`security_score`, `cctv_coverage`, `security_staff`, and `entry_monitoring`). The Random Forest ensemble readily recovers this rule partition. In live field deployment with heterogeneous incident reporting, lower accuracy with empirical noise is expected.
 - **Parking Duration Regressor (Gradient Boosting)**:
   - MAE: **31.35 minutes**
   - $R^2$ Score: **0.8609** (86.09% variance explained)
@@ -94,11 +100,16 @@ Random Forest feature importance for the Availability Classifier reveals the top
 3. `temperature` (weather factor) (10.24%)
 4. `security_score` (8.50%)
 5. `sin_hour` (cyclical time) (8.45%)
-6. `traffic_level` (7.82%)
-7. `historical_incident_rate` (5.10%)
-8. `cctv_coverage` (4.73%)
-9. `lighting_score` (4.45%)
-10. `price_per_hour` (4.12%)
+6. `traffic_level` (6.55%)
+7. `day_of_week` (3.37%)
+8. `sin_day` (cyclical day) (3.15%)
+9. `price_per_hour` (2.84%)
+10. `is_peak_hour` (2.74%)
+11. `is_weekend` (2.53%)
+12. `total_spaces` (2.34%)
+13. `latitude` (2.00%)
+14. `longitude` (1.82%)
+15. `lighting_score` (1.62%)
 
 ---
 

@@ -110,11 +110,14 @@ class GeocodeResult(BaseModel):
     longitude: float
     type: Optional[str] = None
     importance: Optional[float] = None
+    is_broader_match: bool = False
 
 class GeocodeResponse(BaseModel):
     success: bool
     query: str
     results: List[GeocodeResult]
+    is_ambiguous: bool = False   # True when >1 result with genuinely different locations
+    diagnostic: Optional[str] = None  # human-readable note shown to user
 
 # --- ML Prediction & Forecast Schemas ---
 

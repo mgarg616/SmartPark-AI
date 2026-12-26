@@ -9,11 +9,11 @@ This document provides full provenance, schema details, preprocessing steps, and
 | Field | Description / Verified Specification |
 |---|---|
 | **Filename** | `smartpark_synthetic_dataset.csv` |
-| **Workspace Location** | `c:\Users\HP\OneDrive\Desktop\SmartPark AI\smartpark_synthetic_dataset.csv` |
+| **Repository Path** | `smartpark_synthetic_dataset.csv` |
 | **Origin / Source** | **Synthetic Research Dataset**. Generated specifically for academic research, preprocessing demonstration, and machine learning pipeline development in urban parking management. It is not collected from physical roadside IoT sensors. |
 | **License / Terms** | Academic research and educational use. |
 | **Cryptographic Integrity** | SHA-256: `77F24CE70F1BB3B8A63D207DC40D72154FC8D8FB79740AF9B60CA6037054A07C` (Permanently preserved and locked). |
-| **Total Rows** | 17,280 hourly observations |
+| **Total Rows** | 17,305 raw hourly records (17,280 clean deduplicated observations used for ML training and validation) |
 | **Total Columns** | 26 features |
 | **Monitored Facilities** | 8 regional commercial hubs in Delhi NCR (Central Mall, City Center, Metro Station, Old Market, Campus, Riverside Open Lot, City Hospital, Railway Station) |
 | **Temporal Coverage** | 2026-07-01 00:00:00 to 2026-09-30 23:00:00 (92 consecutive days / 3 full calendar months) |
@@ -59,7 +59,7 @@ This document provides full provenance, schema details, preprocessing steps, and
 | Field | Description / Verified Specification |
 |---|---|
 | **Filename** | `backend/data/pricing_config.json` |
-| **Workspace Location** | `c:\Users\HP\OneDrive\Desktop\SmartPark AI\backend\data\pricing_config.json` |
+| **Repository Path** | `backend/data/pricing_config.json` |
 | **Origin / Provenance** | Published Indian municipal notifications, official transit schedules, and commercial operator rate cards: |
 | **Verified Sources** | • **NDMC (New Delhi Municipal Council)**: Official Parking Policy Circular for Connaught Place commercial multilevel facilities (`https://online.ndmc.gov.in/`)<br>• **DMRC (Delhi Metro Rail Corporation)**: Official Transit Station Park-and-Ride Tariff Schedule (`https://www.delhimetrorail.com/parking-facilities`)<br>• **MCD (Municipal Corporation of Delhi)**: Category A & B Heritage Market Parking Circular (`https://mcdonline.nic.in/`)<br>• **Northern Railway Commercial Division**: Indian Railways Station Circulation Tariff (`https://nr.indianrailways.gov.in/`) |
 | **Unmonitored OSM Lots** | Clearly labeled as **"Estimated Demo Benchmark"** based on municipal category averages. Never misrepresented as live sensor or dynamic operator meters. |
@@ -73,7 +73,7 @@ This document provides full provenance, schema details, preprocessing steps, and
 | Field | Description / Verified Specification |
 |---|---|
 | **Filename** | `backend/data/metro_stations.json` |
-| **Workspace Location** | `c:\Users\HP\OneDrive\Desktop\SmartPark AI\backend\data\metro_stations.json` |
+| **Repository Path** | `backend/data/metro_stations.json` |
 | **Origin / Provenance** | Curated official station geospatial records from Indian metro operating corporations: DMRC (Delhi), MMRDA (Mumbai), BMRCL (Bengaluru), KMRC (Kolkata), HMRL (Hyderabad), CMRL (Chennai), and Maha Metro (Pune). |
 | **Total Verified Stations** | 26 primary interchange and trunk transit stations with verified latitude and longitude coordinates. |
 | **Walking Radius Threshold** | 1,200 meters pedestrian radius. |
@@ -90,7 +90,7 @@ All models were evaluated on the chronological 20% holdout test set (3,456 recor
 |---|---|---|---|---|---|
 | **Parking Availability** | `availability_target` | Binary Classifier | **RandomForestClassifier** (100 trees, max depth 12) | F1-Score<br>Accuracy<br>ROC-AUC | **F1: 94.99%**<br>Acc: 92.13%<br>AUC: 0.9698 |
 | **Occupancy Rate** | `occupancy_rate` | Regressor (0.0–1.0) | **GradientBoostingRegressor** (100 estimators, lr 0.1) | R² Score<br>MAE<br>RMSE | **R²: 0.8728 (87.28% variance explained)**<br>MAE: 6.19%<br>RMSE: 0.0774 |
-| **Security Risk Assessment**| `security_risk` | 3-Class Classifier | **RandomForestClassifier** (60 trees, max depth 10) | Accuracy | **100%** on baseline safeguards |
+| **Security Risk Assessment**| `security_risk` | 3-Class Classifier | **RandomForestClassifier** (60 trees, max depth 10) | Accuracy | **100%** (deterministic synthetic label partition) |
 | **Parking Duration** | `average_parking_duration`| Regressor (Minutes) | **GradientBoostingRegressor** (80 estimators, max depth 5) | R² Score<br>MAE | **R²: 0.8609**<br>MAE: 31.35 minutes |
 
 ### Top 5 Predictive Features Driving Availability:

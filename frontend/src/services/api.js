@@ -41,9 +41,86 @@ export const api = {
     return await handleResponse(res);
   },
 
-  async geocodePlace(query) {
+  async geocodePlace(query, signal) {
     const params = new URLSearchParams({ query });
-    const res = await fetch(`${API_BASE_URL}/discovery/geocode?${params.toString()}`);
+    const res = await fetch(`${API_BASE_URL}/discovery/geocode?${params.toString()}`, { signal });
+    return await handleResponse(res);
+  },
+
+  async login(username, password) {
+    const res = await fetch(`${API_BASE_URL}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    return await handleResponse(res);
+  },
+
+  async register(username, email, password) {
+    const res = await fetch(`${API_BASE_URL}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, email, password })
+    });
+    return await handleResponse(res);
+  },
+
+  async getMe(token) {
+    const res = await fetch(`${API_BASE_URL}/auth/me`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    return await handleResponse(res);
+  },
+
+  async logout(token) {
+    try {
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      await fetch(`${API_BASE_URL}/auth/logout`, { method: 'POST', headers });
+    } catch {
+      // client-side cleanup regardless
+    }
+    localStorage.removeItem('smartpark_token');
+    localStorage.removeItem('smartpark_user');
+  },
+
+  // Check whether a first-run admin setup is needed
+  async hasAdmin() {
+    try {
+      const res = await fetch(`${API_BASE_URL}/auth/has-admin`);
+      const data = await handleResponse(res);
+      return data.has_admin;
+    } catch {
+      return true; // assume admin exists if unreachable (safer default)
+    }
+  },
+
+  // First-run admin setup (only works when no admin exists yet)
+  async setupAdmin(username, email, password) {
+    const res = await fetch(`${API_BASE_URL}/auth/setup-admin`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, email, password })
+    });
+    return await handleResponse(res);
+  },
+
+  // Forgot password — returns reset_token in response for dev/demo
+  async forgotPassword(identifier) {
+    const res = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier })
+    });
+    return await handleResponse(res);
+  },
+
+  // Reset password using the token returned by forgotPassword()
+  async resetPassword(resetToken, newPassword) {
+    const res = await fetch(`${API_BASE_URL}/auth/reset-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reset_token: resetToken, new_password: newPassword })
+    });
     return await handleResponse(res);
   },
 
@@ -85,13 +162,17 @@ export const api = {
     return await handleResponse(res);
   },
 
-  async getAnalyticsOverview() {
-    const res = await fetch(`${API_BASE_URL}/analytics/overview`);
+  async getAnalyticsOverview(token) {
+    const activeToken = token || localStorage.getItem('smartpark_token');
+    const headers = activeToken ? { Authorization: `Bearer ${activeToken}` } : {};
+    const res = await fetch(`${API_BASE_URL}/analytics/overview`, { headers });
     return await handleResponse(res);
   },
 
-  async getMonitoredLots() {
-    const res = await fetch(`${API_BASE_URL}/analytics/lots`);
+  async getMonitoredLots(token) {
+    const activeToken = token || localStorage.getItem('smartpark_token');
+    const headers = activeToken ? { Authorization: `Bearer ${activeToken}` } : {};
+    const res = await fetch(`${API_BASE_URL}/analytics/lots`, { headers });
     return await handleResponse(res);
   },
 

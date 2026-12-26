@@ -2,7 +2,7 @@
 
 **Date of Audit**: October 16, 2026  
 **Auditor**: Antigravity Full-Stack AI & Systems Engineer  
-**Workspace**: `c:\Users\HP\OneDrive\Desktop\SmartPark AI`  
+**Workspace**: `<repository-root>`  
 
 ---
 
@@ -37,18 +37,18 @@ Per strict non-negotiable project constraints (Prompt Sections 1.1, 1.2, 1.3, an
 
 ### 3.1 Official Dataset Specification
 - **File**: `smartpark_synthetic_dataset.csv`
-- **Total Records**: 17,305 rows
+- **Total Records**: 17,305 raw observations (17,280 clean deduplicated records for ML training after removing 25 duplicate rows)
 - **Total Columns**: 34 attributes
 - **Date Range**: 2026-07-01 00:00:00 to 2026-09-28 23:00:00 (approx. 90 consecutive days of hourly snapshots)
-- **Covered Facilities**: 8 major parking facilities across Delhi/NCR:
+- **Covered Facilities**: 8 major parking facilities across Delhi/NCR (Total Capacity: 1,210 spaces):
   1. Central Mall Parking (Mall, 220 spaces)
   2. City Center Parking (Office, 180 spaces)
   3. Metro Station Parking (Metro, 140 spaces)
   4. Old Market Parking (Market, 120 spaces)
   5. Campus Parking (Campus, 100 spaces)
-  6. Riverside Open Lot (Open lot, 250 spaces)
-  7. City Hospital Parking (Hospital, 200 spaces)
-  8. Railway Station Parking (Station, 300 spaces)
+  6. Riverside Open Lot (Open lot, 90 spaces)
+  7. City Hospital Parking (Hospital, 160 spaces)
+  8. Railway Station Parking (Station, 200 spaces)
 - **Features Captured**:
   - *Location & Identification*: `parking_id`, `parking_name`, `parking_type`, `latitude`, `longitude`
   - *Capacity & Space Metrics*: `total_spaces`, `occupied_spaces`, `available_spaces`, `occupancy_rate`

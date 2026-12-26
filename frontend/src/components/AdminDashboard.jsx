@@ -1,31 +1,87 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { CheckCircle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { CheckCircle, ShieldAlert, Lock } from 'lucide-react';
 import { api } from '../services/api';
 
-export default function AdminDashboard() {
+export default function AdminDashboard({ authUser, onOpenLogin }) {
   const [analytics, setAnalytics] = useState(null);
   const [lots, setLots] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  const loadAdminData = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const [anData, lotsData] = await Promise.all([
-        api.getAnalyticsOverview(),
-        api.getMonitoredLots()
-      ]);
-      setAnalytics(anData);
-      setLots(lotsData);
-    } catch (err) {
-      console.error('Failed to load admin analytics:', err);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
+    if (!authUser || authUser.role !== 'admin') {
+      return undefined;
+    }
+
+    let cancelled = false;
+    async function loadAdminData() {
+      setIsLoading(true);
+      try {
+        const [anData, lotsData] = await Promise.all([
+          api.getAnalyticsOverview(authUser.access_token),
+          api.getMonitoredLots(authUser.access_token)
+        ]);
+        if (!cancelled) {
+          setAnalytics(anData);
+          setLots(lotsData);
+        }
+      } catch (err) {
+        console.error('Failed to load admin analytics:', err);
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    }
+
     loadAdminData();
-  }, [loadAdminData]);
+    return () => {
+      cancelled = true;
+    };
+  }, [authUser]);
+
+  if (!authUser) {
+    return (
+      <div className="auth-guard-card">
+        <div className="auth-guard-icon">
+          <Lock size={32} color="#0284c7" />
+        </div>
+        <h3>Authentication Required</h3>
+        <p>
+          The Admin Dashboard and ML Model Registry are restricted areas.
+          Please sign in with administrator credentials to inspect model evaluations and monitored facilities.
+        </p>
+        <button
+          type="button"
+          className="btn-primary"
+          style={{ marginTop: '1rem', padding: '0.6rem 1.5rem', borderRadius: '8px' }}
+          onClick={onOpenLogin}
+        >
+          Sign In as Administrator
+        </button>
+      </div>
+    );
+  }
+
+  if (authUser.role !== 'admin') {
+    return (
+      <div className="auth-guard-card">
+        <div className="auth-guard-icon" style={{ background: 'rgba(245, 158, 11, 0.15)' }}>
+          <ShieldAlert size={32} color="#f59e0b" />
+        </div>
+        <h3>Administrator Privileges Required</h3>
+        <p>
+          You are currently signed in as <strong>{authUser.username}</strong> with role <code>{authUser.role}</code>.
+          Only accounts with the <strong>admin</strong> role can view model hyperparameters, evaluation metrics, and monitored lot registries.
+        </p>
+        <div style={{ marginTop: '1rem', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+          To create an admin account in your local development environment, run:
+          <pre style={{ background: 'var(--bg-card)', padding: '0.5rem', borderRadius: '6px', margin: '0.5rem 0', fontFamily: 'monospace' }}>
+            python backend/scripts/create_admin.py
+          </pre>
+        </div>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (

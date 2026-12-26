@@ -4,6 +4,7 @@ Calculates multi-criteria Smart Parking Scores and ranks parking options
 with full transparency, explainability, and vehicle suitability.
 """
 
+from datetime import datetime
 from typing import List, Dict, Any, Optional
 from app.models.schemas import (
     ParkingPlace, VehicleType, SortBy, RecommendationRequest,
@@ -24,9 +25,19 @@ class RecommendationService:
             vehicle_type=req.vehicle_type
         )
 
+        # Determine target hour (taking into account arrival offset if specified)
+        current_hour = datetime.now().hour
+        if req.arrival_time_offset_minutes:
+            current_hour = (current_hour + req.arrival_time_offset_minutes // 60) % 24
+
+        # Night-Time Safety Bias: During evening and night hours (19:00 - 06:00),
+        # driver safety is elevated: boost security weight by 1.35x to favor well-lit, CCTV-monitored facilities.
+        is_night = (current_hour >= 19 or current_hour < 6)
+        night_sec_boost = 1.35 if is_night else 1.0
+
         weights = {
             "availability": 0.35,
-            "security": 0.20 * (req.security_priority or 1.0),
+            "security": 0.20 * (req.security_priority or 1.0) * night_sec_boost,
             "price": 0.15 * (req.price_sensitivity or 1.0),
             "distance": 0.20,
             "vehicle_suitability": 0.10
@@ -58,16 +69,17 @@ class RecommendationService:
             else:
                 s_price = 60.0  # neutral unknown
 
-            # Availability sub-score
-            if p.verified and ml_service.is_loaded:
+            # Availability sub-score and ML occupancy estimation for all facilities
+            if ml_service.is_loaded:
                 try:
                     pred_req = PredictionRequest(
                         parking_name=p.name,
                         parking_type=p.parking_type,
                         latitude=p.latitude,
                         longitude=p.longitude,
-                        total_spaces=p.total_spaces or 200,
+                        total_spaces=p.total_spaces or 120,
                         price_per_hour=p.price_per_hour or 30.0,
+                        hour=current_hour,
                         security_score=p.security_score or 75.0
                     )
                     pred = ml_service.predict(pred_req)
@@ -75,10 +87,10 @@ class RecommendationService:
                     p.available_spaces = pred.predicted_available_spaces
                     p.data_state = DataState.ML_PREDICTION
                     s_avail = pred.availability_probability * 100.0
-                except Exception as e:
+                except Exception:
                     s_avail = 60.0
             else:
-                s_avail = 55.0  # unknown availability gets neutral baseline
+                s_avail = 55.0  # fallback when ML service is offline
 
             # Calculate composite Smart Parking Score
             composite_score = (
@@ -113,6 +125,8 @@ class RecommendationService:
             f"Recommendations computed for {req.vehicle_type.value}. "
             f"Evaluated {len(places)} candidate facilities across {req.radius_meters}m search radius."
         )
+        if is_night:
+            note_str += f" Night-Time Safety Bias active ({current_hour:02d}:00): security criteria dynamically boosted to prioritize well-lit, CCTV-monitored facilities."
 
         return RecommendationResponse(
             total_candidates=len(places),

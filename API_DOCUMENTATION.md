@@ -119,6 +119,8 @@ Translates user address, landmark, college, or market queries into geographic co
 Ranks parking facilities using multi-criteria Smart Parking Scoring:
 $$\text{Score} = w_{\text{avail}} \cdot S_{\text{avail}} + w_{\text{sec}} \cdot S_{\text{sec}} + w_{\text{price}} \cdot S_{\text{price}} + w_{\text{dist}} \cdot S_{\text{dist}} + w_{\text{vehicle}} \cdot S_{\text{vehicle}}$$
 
+> **Night-Time Safety Bias**: During evening and night travel hours (19:00 to 06:00), the security criterion weight $w_{\text{sec}}$ is dynamically multiplied by $1.35\times$ (and weights re-normalized) to elevate facilities equipped with high lighting scores, 24/7 CCTV coverage, and physical security guards.
+
 #### Request Body:
 ```json
 {
@@ -240,15 +242,15 @@ Evaluates occupancy across time horizons (Now, +30m, +1h, +2h) to pinpoint optim
 ## 5. Analytics & Administrative Registry
 
 ### `GET /analytics/overview`
-Aggregated dataset metrics across 17,305 hourly observations.
+Aggregated dataset metrics across the official dataset (17,305 raw hourly observations, 17,280 clean deduplicated records for ML training after removing 25 duplicate rows).
 
 #### Response `200 OK`:
 ```json
 {
   "total_monitored_lots": 8,
-  "total_capacity": 1510,
-  "average_occupancy_rate": 0.4982,
-  "overall_available_spaces": 758,
+  "total_capacity": 1210,
+  "average_occupancy_rate": 0.4538,
+  "overall_available_spaces": 661,
   "occupancy_by_type": {
     "campus": 0.3821,
     "hospital": 0.5412,
@@ -260,8 +262,8 @@ Aggregated dataset metrics across 17,305 hourly observations.
     "station": 0.5180
   },
   "hourly_trend": [ ... ],
-  "security_risk_breakdown": { "Low": 8458, "High": 4526, "Medium": 4321 },
-  "demand_distribution": { "LOW": 7788, "MEDIUM": 7017, "HIGH": 2500 },
+  "security_risk_breakdown": { "Low": 8451, "High": 4515, "Medium": 4314 },
+  "demand_distribution": { "LOW": 7775, "MEDIUM": 7008, "HIGH": 2497 },
   "dataset_version": "1.0.0 (Approved Baseline)",
   "last_updated": "2026-09-28 23:00:00"
 }

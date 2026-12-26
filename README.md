@@ -91,37 +91,58 @@ SmartPark AI/
 │   ├── app/
 │   │   ├── api/
 │   │   │   ├── endpoints/
-│   │   │   │   ├── analytics.py        # Overview & lot metrics
-│   │   │   │   ├── discovery.py        # OSM Overpass & Nominatim
+│   │   │   │   ├── analytics.py        # Admin overview, lots (RBAC) & availability graph
+│   │   │   │   ├── auth.py             # Login, register, JWT /me, setup-admin, password reset
+│   │   │   │   ├── discovery.py        # OSM Overpass & Nominatim geocoding
 │   │   │   │   ├── health.py           # System diagnostics
+│   │   │   │   ├── metro.py            # Nearest verified metro station lookup
 │   │   │   │   ├── prediction.py       # ML inference & What-If forecast
 │   │   │   │   └── recommendations.py  # Smart Parking Score engine
 │   │   │   └── api.py                  # API router aggregator
 │   │   ├── core/
-│   │   │   └── config.py               # Application settings
+│   │   │   └── config.py               # Environment-driven app settings & CORS
 │   │   ├── models/
-│   │   │   └── schemas.py              # Pydantic v2 schemas
+│   │   │   ├── auth_schemas.py         # Authentication Pydantic v2 schemas
+│   │   │   └── schemas.py              # Domain Pydantic v2 schemas
 │   │   ├── services/
+│   │   │   ├── auth_service.py         # bcrypt hashing, JWT tokens, lockout & RBAC helpers
 │   │   │   ├── discovery_service.py    # Geospatial discovery adapter
+│   │   │   ├── metro_service.py        # Haversine metro proximity service
 │   │   │   ├── ml_service.py           # ML model inference & what-if
+│   │   │   ├── pricing_service.py      # Tariff & vehicle multiplier engine
 │   │   │   ├── recommendation_service.py # Scoring & ranking
 │   │   │   └── vehicle_service.py      # Vehicle suitability rules
 │   │   └── main.py                     # FastAPI application entry
+│   ├── data/
+│   │   ├── metro_stations.json         # Verified Indian metro station coordinates
+│   │   └── pricing_config.json         # Configurable municipal tariff benchmarks
 │   ├── ml/
 │   │   ├── saved_models/               # Serialized .joblib artifacts
 │   │   └── train_models.py             # Reproducible training script
+│   ├── scripts/
+│   │   └── create_admin.py             # Interactive CLI to create/promote admin users
 │   ├── tests/
-│   │   ├── test_api.py                 # FastAPI integration tests
+│   │   ├── test_api.py                 # FastAPI integration & RBAC tests
+│   │   ├── test_auth.py                # Auth API & security tests
+│   │   ├── test_auth_direct.py         # Direct unit tests for auth & role security
+│   │   ├── test_availability_graph.py  # Availability graph & metro endpoint tests
+│   │   ├── test_geocoding.py           # Geocoding & fallback test matrix
+│   │   ├── test_metro.py               # Metro proximity unit tests
 │   │   ├── test_ml.py                  # ML pipeline unit tests
+│   │   ├── test_pricing.py             # Pricing & multiplier tests
 │   │   └── test_vehicle_suitability.py # Vehicle rules test suite
 │   └── requirements.txt                # Python dependencies
+├── docs/
+│   └── DATASETS.md                     # Dataset & model provenance register
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
-│   │   │   ├── AdminDashboard.jsx      # Analytics & ML model registry
+│   │   │   ├── AdminDashboard.jsx      # Admin-only analytics & ML model registry
+│   │   │   ├── AvailabilityGraph.jsx   # Interactive hourly availability & diurnal chart
 │   │   │   ├── Footer.jsx              # Attribution & legal notices
+│   │   │   ├── LoginPage.jsx           # Sign in, register, admin setup & reset flows
 │   │   │   ├── MapContainer.jsx        # Leaflet OSM map component
-│   │   │   ├── Navbar.jsx              # Navigation & status bar
+│   │   │   ├── Navbar.jsx              # Navigation, theme toggle & auth status
 │   │   │   ├── ParkingList.jsx         # Facility cards & sort/filter
 │   │   │   ├── PredictionModal.jsx     # What-If forecast & simulator
 │   │   │   ├── SearchBar.jsx           # Geolocation & place search
@@ -164,13 +185,24 @@ python backend/ml/train_models.py
 ```
 
 ### 5.4 Step 3: Run Automated Test Suite
-Execute the 13 automated unit and integration tests:
+Execute the automated unit and integration tests (live Nominatim/Overpass checks skip automatically when offline):
 ```powershell
 $env:PYTHONPATH="backend"
 python -m pytest backend/tests -v
 ```
 
-### 5.5 Step 4: Start FastAPI Backend Server
+### 5.5 Step 4: Configure Environment & Create Admin Account (Optional)
+Copy `.env.example` to `.env` to customize settings (never commit `.env`):
+- `SMARTPARK_JWT_SECRET`: Set a strong random secret in production (if unset locally, an auto-generated key is persisted in the gitignored `backend/data/.jwt_secret`).
+- `DEV_EXPOSE_RESET_TOKEN`: Defaults to `false` so password-reset tokens are never returned in HTTP responses. Set to `true` only for local offline demos without an email service.
+- `CORS_ORIGINS`: Comma-separated list of allowed frontend origins (no wildcard `*` with credentials).
+
+To create your first administrator account via CLI (stored locally in the gitignored `backend/data/users.json` with bcrypt hashes):
+```bash
+python backend/scripts/create_admin.py
+```
+
+### 5.6 Step 5: Start FastAPI Backend Server
 ```powershell
 $env:PYTHONPATH="backend"
 python -m uvicorn app.main:app --app-dir backend --reload --port 8000
@@ -178,7 +210,7 @@ python -m uvicorn app.main:app --app-dir backend --reload --port 8000
 - API Root: `http://127.0.0.1:8000/`
 - Swagger UI Documentation: `http://127.0.0.1:8000/api/docs`
 
-### 5.6 Step 5: Start React Frontend
+### 5.7 Step 6: Start React Frontend
 In a separate terminal:
 ```bash
 cd frontend
@@ -203,7 +235,9 @@ Open your browser at `http://localhost:5173/` to use SmartPark AI.
 - [x] **Data states explicitly distinguished** (`Live Verified`, `ML Prediction`, `Historical`, `Unknown`, `Demo`)
 - [x] **Multi-horizon What-If arrival time forecast** (Now, +30m, +1h, +2h)
 - [x] **Every dashboard control functional** (no dead buttons or placeholder mockups)
-- [x] **FastAPI backend with full CORS, input validation, and structured error responses**
-- [x] **All 13 automated tests passed (100% pass rate)**
+- [x] **FastAPI backend with explicit CORS, input validation, backend RBAC (`require_admin`), and structured error responses**
+- [x] **Authentication hardened with bcrypt hashing, account lockout (5 attempts), anti-enumeration password reset, and gated dev reset tokens**
+- [x] **Automated pytest suite verified (50 tests; offline network checks skip gracefully)**
+- [x] **Frontend linter clean (`oxlint`: 0 errors, 0 warnings)**
 - [x] **Vite production build verified (`dist/` generated with 0 errors)**
-- [x] **Zero hardcoded credentials committed**
+- [x] **Zero hardcoded credentials, personal emails, or JWT secrets tracked (`users.json` & `.jwt_secret` gitignored)**

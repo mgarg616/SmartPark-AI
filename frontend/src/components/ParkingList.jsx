@@ -103,8 +103,8 @@ export default function ParkingList({
           </div>
         ) : filteredPlaces.length === 0 ? (
           <div style={{ padding: '3rem 1.5rem', textAlign: 'center', color: 'var(--text-muted)' }}>
-            <Info size={32} style={{ margin: '0 auto 0.75rem auto', color: '#64748b' }} />
-            <h3 style={{ fontSize: '1rem', color: '#fff', marginBottom: '0.5rem' }}>No Parking Facilities Found</h3>
+            <Info size={32} style={{ margin: '0 auto 0.75rem auto', color: 'var(--text-muted)' }} />
+            <h3 style={{ fontSize: '1rem', color: 'var(--text-main)', marginBottom: '0.5rem' }}>No Parking Facilities Found</h3>
             <p style={{ fontSize: '0.85rem', maxWidth: '360px', margin: '0 auto' }}>
               No facilities matched your current search radius or filters. Try expanding the search radius slider or clearing the monitored filter.
             </p>
@@ -138,7 +138,7 @@ export default function ParkingList({
                         </span>
                       )}
                       {place.price_breakdown ? (
-                        <span className="meta-item" style={{ color: place.price_breakdown.is_verified_rate ? '#10b981' : '#e2e8f0', fontWeight: 600 }}>
+                        <span className="meta-item" style={{ color: place.price_breakdown.is_verified_rate ? 'var(--accent-emerald)' : 'var(--text-main)', fontWeight: 600 }}>
                           • ₹{place.price_breakdown.hourly_rate}/hr ({place.price_breakdown.is_verified_rate ? 'Verified Rate' : 'Estimated Demo'})
                         </span>
                       ) : place.price_per_hour !== null && place.price_per_hour !== undefined ? (
@@ -208,7 +208,7 @@ export default function ParkingList({
                   }}>
                     <div>
                       <span style={{ color: 'var(--text-muted)' }}>Tariff (INR): </span>
-                      <strong style={{ color: '#fff' }}>₹{place.price_breakdown.hourly_rate}/hr</strong>
+                      <strong style={{ color: 'var(--text-main)' }}>₹{place.price_breakdown.hourly_rate}/hr</strong>
                       <span style={{ color: 'var(--text-muted)', marginLeft: '0.35rem' }}>
                         (~₹{place.price_breakdown.estimated_total} for {place.price_breakdown.duration_hours}h)
                       </span>

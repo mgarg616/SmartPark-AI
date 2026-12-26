@@ -4,7 +4,7 @@ Analytics & Historical Dataset Insights Endpoints
 
 import os
 from datetime import datetime
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Depends
 import pandas as pd
 from app.core.config import settings
 from app.models.schemas import (
@@ -13,17 +13,35 @@ from app.models.schemas import (
 )
 from app.services.discovery_service import discovery_service
 from app.services.ml_service import ml_service
+from app.api.endpoints.auth import require_admin
 
 router = APIRouter()
 
+_cached_overview = None
+_cached_lots = None
+
+
+def _get_dataset_path() -> str:
+    if os.path.exists(settings.DATASET_PATH):
+        return settings.DATASET_PATH
+    for fname in ("smartpark_synthetic_dataset.csv", "smartpark_dataset.csv"):
+        cand = os.path.join(settings.BASE_DIR, fname)
+        if os.path.exists(cand):
+            return cand
+    raise HTTPException(status_code=404, detail="Dataset file not found.")
+
+
 @router.get("/overview", response_model=AnalyticsOverview)
-def get_analytics_overview():
-    if not os.path.exists(settings.DATASET_PATH):
-        raise HTTPException(status_code=404, detail="Dataset file not found.")
+def get_analytics_overview(_admin=Depends(require_admin)):
+    global _cached_overview
+    if _cached_overview is not None:
+        return _cached_overview
+
+    dataset_path = _get_dataset_path()
 
     try:
         # Load dataset summary (cached/efficient reading)
-        df = pd.read_csv(settings.DATASET_PATH, low_memory=False)
+        df = pd.read_csv(dataset_path, low_memory=False)
         
         # Calculate key metrics
         unique_lots = df["parking_name"].nunique()
@@ -58,7 +76,7 @@ def get_analytics_overview():
         # Demand distribution
         demand_dist = df["demand_level"].value_counts().to_dict()
 
-        return AnalyticsOverview(
+        _cached_overview = AnalyticsOverview(
             total_monitored_lots=unique_lots,
             total_capacity=total_capacity,
             average_occupancy_rate=round(avg_occ, 4),
@@ -70,15 +88,20 @@ def get_analytics_overview():
             dataset_version="1.0.0 (Approved Baseline)",
             last_updated="2026-09-28 23:00:00"
         )
+        return _cached_overview
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Analytics computation failed: {str(e)}")
 
 @router.get("/lots")
-def get_monitored_lots():
-    if not os.path.exists(settings.DATASET_PATH):
-        raise HTTPException(status_code=404, detail="Dataset file not found.")
+def get_monitored_lots(_admin=Depends(require_admin)):
+    global _cached_lots
+    if _cached_lots is not None:
+        return _cached_lots
+
+    dataset_path = _get_dataset_path()
+
     try:
-        df = pd.read_csv(settings.DATASET_PATH, low_memory=False)
+        df = pd.read_csv(dataset_path, low_memory=False)
         lots = df.groupby("parking_name").agg({
             "parking_id": "first",
             "parking_type": "first",
@@ -93,7 +116,8 @@ def get_monitored_lots():
 
         lots["occupancy_rate"] = lots["occupancy_rate"].round(3)
         lots["security_score"] = lots["security_score"].round(1)
-        return lots.to_dict(orient="records")
+        _cached_lots = lots.to_dict(orient="records")
+        return _cached_lots
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Lots retrieval failed: {str(e)}")
 
@@ -119,11 +143,11 @@ def get_availability_graph(
         total_available_sum = 0
 
         for p in places:
-            cap = p.total_spaces or 150
+            cap = p.total_spaces or 120
             is_mon = p.verified or p.data_state == DataState.ML_PREDICTION
 
-            # Model prediction at requested arrival hour
-            if is_mon and ml_service.is_loaded:
+            # Model prediction at requested arrival hour for all discovered facilities
+            if ml_service.is_loaded:
                 pred_req = PredictionRequest(
                     parking_name=p.name,
                     parking_type=p.parking_type,
@@ -140,7 +164,7 @@ def get_availability_graph(
                 avail_spaces = pred.predicted_available_spaces
                 d_state = DataState.ML_PREDICTION
             else:
-                # Baseline estimate for unmonitored OSM places
+                # Baseline estimate when ML service is offline
                 occ_rate = 0.50
                 occ_spaces = int(round(cap * occ_rate))
                 avail_spaces = cap - occ_spaces
