@@ -31,7 +31,8 @@ export default function AvailabilityGraph({ coordinates, radius, vehicleType }) 
 
   useEffect(() => {
     let cancelled = false;
-    async function loadInitialGraph() {
+    async function loadGraph() {
+      setIsLoading(true);
       try {
         const res = await api.getAvailabilityGraph({
           latitude: coordinates.lat,
@@ -49,9 +50,13 @@ export default function AvailabilityGraph({ coordinates, radius, vehicleType }) 
           console.error('Failed to load availability graph:', err);
           setError(err.message || 'Failed to load availability graph.');
         }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
       }
     }
-    loadInitialGraph();
+    loadGraph();
     return () => {
       cancelled = true;
     };
@@ -59,7 +64,6 @@ export default function AvailabilityGraph({ coordinates, radius, vehicleType }) 
 
   const handleHourChange = (newHour) => {
     setSelectedHour(newHour);
-    fetchGraphData(newHour);
   };
 
   const facilities = graphData?.facilities || [];

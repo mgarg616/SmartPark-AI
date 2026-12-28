@@ -3,7 +3,22 @@
  * Communicates with FastAPI backend
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+const rawBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+export const API_BASE_URL = rawBaseUrl || (import.meta.env.DEV ? '/api' : 'http://localhost:8000/api');
+
+async function safeFetch(url, options) {
+  try {
+    return await fetch(url, options);
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      throw err;
+    }
+    const target = API_BASE_URL.startsWith('/') ? 'http://127.0.0.1:8000/api (via dev proxy)' : API_BASE_URL;
+    throw new Error(
+      `Cannot connect to backend server (${target}). Make sure the FastAPI backend is running on port 8000 and CORS/VITE_API_BASE_URL is configured.`
+    );
+  }
+}
 
 async function handleResponse(response) {
   if (!response.ok) {
@@ -22,7 +37,7 @@ async function handleResponse(response) {
 export const api = {
   async checkHealth() {
     try {
-      const res = await fetch(`${API_BASE_URL}/health`);
+      const res = await safeFetch(`${API_BASE_URL}/health`);
       return await handleResponse(res);
     } catch (err) {
       console.warn('Backend offline or health check failed:', err);
@@ -37,18 +52,18 @@ export const api = {
       radius: radius.toString(),
       vehicle_type: vehicleType
     });
-    const res = await fetch(`${API_BASE_URL}/discovery/nearby?${params.toString()}`);
+    const res = await safeFetch(`${API_BASE_URL}/discovery/nearby?${params.toString()}`);
     return await handleResponse(res);
   },
 
   async geocodePlace(query, signal) {
     const params = new URLSearchParams({ query });
-    const res = await fetch(`${API_BASE_URL}/discovery/geocode?${params.toString()}`, { signal });
+    const res = await safeFetch(`${API_BASE_URL}/discovery/geocode?${params.toString()}`, { signal });
     return await handleResponse(res);
   },
 
   async login(username, password) {
-    const res = await fetch(`${API_BASE_URL}/auth/login`, {
+    const res = await safeFetch(`${API_BASE_URL}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password })
@@ -57,7 +72,7 @@ export const api = {
   },
 
   async register(username, email, password) {
-    const res = await fetch(`${API_BASE_URL}/auth/register`, {
+    const res = await safeFetch(`${API_BASE_URL}/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, email, password })
@@ -66,7 +81,7 @@ export const api = {
   },
 
   async getMe(token) {
-    const res = await fetch(`${API_BASE_URL}/auth/me`, {
+    const res = await safeFetch(`${API_BASE_URL}/auth/me`, {
       headers: { Authorization: `Bearer ${token}` }
     });
     return await handleResponse(res);
@@ -75,7 +90,7 @@ export const api = {
   async logout(token) {
     try {
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      await fetch(`${API_BASE_URL}/auth/logout`, { method: 'POST', headers });
+      await safeFetch(`${API_BASE_URL}/auth/logout`, { method: 'POST', headers });
     } catch {
       // client-side cleanup regardless
     }
@@ -86,7 +101,7 @@ export const api = {
   // Check whether a first-run admin setup is needed
   async hasAdmin() {
     try {
-      const res = await fetch(`${API_BASE_URL}/auth/has-admin`);
+      const res = await safeFetch(`${API_BASE_URL}/auth/has-admin`);
       const data = await handleResponse(res);
       return data.has_admin;
     } catch {
@@ -96,7 +111,7 @@ export const api = {
 
   // First-run admin setup (only works when no admin exists yet)
   async setupAdmin(username, email, password) {
-    const res = await fetch(`${API_BASE_URL}/auth/setup-admin`, {
+    const res = await safeFetch(`${API_BASE_URL}/auth/setup-admin`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, email, password })
@@ -106,7 +121,7 @@ export const api = {
 
   // Forgot password — returns reset_token in response for dev/demo
   async forgotPassword(identifier) {
-    const res = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
+    const res = await safeFetch(`${API_BASE_URL}/auth/forgot-password`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ identifier })
@@ -116,7 +131,7 @@ export const api = {
 
   // Reset password using the token returned by forgotPassword()
   async resetPassword(resetToken, newPassword) {
-    const res = await fetch(`${API_BASE_URL}/auth/reset-password`, {
+    const res = await safeFetch(`${API_BASE_URL}/auth/reset-password`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ reset_token: resetToken, new_password: newPassword })
@@ -125,7 +140,7 @@ export const api = {
   },
 
   async getRecommendations({ user_latitude, user_longitude, radius_meters = 3000, vehicle_type = '4XL car', sort_by = 'smart_score' }) {
-    const res = await fetch(`${API_BASE_URL}/recommendations`, {
+    const res = await safeFetch(`${API_BASE_URL}/recommendations`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -140,7 +155,7 @@ export const api = {
   },
 
   async predictOccupancy(payload) {
-    const res = await fetch(`${API_BASE_URL}/prediction/predict`, {
+    const res = await safeFetch(`${API_BASE_URL}/prediction/predict`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
@@ -153,26 +168,26 @@ export const api = {
       parking_name: parkingName,
       hour: hour.toString()
     });
-    const res = await fetch(`${API_BASE_URL}/prediction/forecast?${params.toString()}`);
+    const res = await safeFetch(`${API_BASE_URL}/prediction/forecast?${params.toString()}`);
     return await handleResponse(res);
   },
 
   async getModelMetadata() {
-    const res = await fetch(`${API_BASE_URL}/prediction/models`);
+    const res = await safeFetch(`${API_BASE_URL}/prediction/models`);
     return await handleResponse(res);
   },
 
   async getAnalyticsOverview(token) {
     const activeToken = token || localStorage.getItem('smartpark_token');
     const headers = activeToken ? { Authorization: `Bearer ${activeToken}` } : {};
-    const res = await fetch(`${API_BASE_URL}/analytics/overview`, { headers });
+    const res = await safeFetch(`${API_BASE_URL}/analytics/overview`, { headers });
     return await handleResponse(res);
   },
 
   async getMonitoredLots(token) {
     const activeToken = token || localStorage.getItem('smartpark_token');
     const headers = activeToken ? { Authorization: `Bearer ${activeToken}` } : {};
-    const res = await fetch(`${API_BASE_URL}/analytics/lots`, { headers });
+    const res = await safeFetch(`${API_BASE_URL}/analytics/lots`, { headers });
     return await handleResponse(res);
   },
 
@@ -184,7 +199,7 @@ export const api = {
       hour: hour.toString(),
       vehicle_type: vehicle_type
     });
-    const res = await fetch(`${API_BASE_URL}/analytics/availability-graph?${params.toString()}`);
+    const res = await safeFetch(`${API_BASE_URL}/analytics/availability-graph?${params.toString()}`);
     return await handleResponse(res);
   },
 
@@ -194,7 +209,7 @@ export const api = {
       longitude: longitude.toString(),
       max_radius_meters: maxRadius.toString()
     });
-    const res = await fetch(`${API_BASE_URL}/metro/nearest?${params.toString()}`);
+    const res = await safeFetch(`${API_BASE_URL}/metro/nearest?${params.toString()}`);
     return await handleResponse(res);
   }
 };

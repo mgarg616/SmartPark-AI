@@ -10,7 +10,7 @@ import AdminDashboard from './components/AdminDashboard';
 import LoginPage from './components/LoginPage';
 import Footer from './components/Footer';
 import { api } from './services/api';
-import { BarChart3, ChevronDown, ChevronUp } from 'lucide-react';
+import { BarChart3, ChevronDown, ChevronUp, AlertCircle } from 'lucide-react';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('driver');
@@ -177,13 +177,19 @@ export default function App() {
     setIsModalOpen(true);
   };
 
+  const handleRefresh = useCallback(async () => {
+    const status = await api.checkHealth();
+    setBackendStatus(status);
+    loadParkingData(coordinates.lat, coordinates.lon, radius, selectedVehicle, sortBy);
+  }, [coordinates.lat, coordinates.lon, radius, selectedVehicle, sortBy, loadParkingData]);
+
   return (
     <div className="app-container" data-theme={theme}>
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         backendStatus={backendStatus}
-        onRefresh={() => loadParkingData(coordinates.lat, coordinates.lon, radius, selectedVehicle, sortBy)}
+        onRefresh={handleRefresh}
         authUser={authUser}
         onOpenLogin={() => setShowLoginModal(true)}
         onLogout={handleLogout}
@@ -192,6 +198,14 @@ export default function App() {
       />
 
       <main className="main-content">
+        {backendStatus?.status === 'offline' && (
+          <div className="alert-banner error" style={{ marginBottom: '1rem' }}>
+            <AlertCircle size={16} />
+            <span>
+              <strong>Backend offline:</strong> Login, location search, and availability/occupancy graphs require the FastAPI server on port <code>8000</code>. Start it with: <code>python -m uvicorn app.main:app --app-dir backend --reload --port 8000</code>, then click <strong>Refresh</strong>.
+            </span>
+          </div>
+        )}
         {activeTab === 'driver' ? (
           <div>
             {/* Search, Location & Vehicle Bar */}
