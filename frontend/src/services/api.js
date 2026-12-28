@@ -4,7 +4,10 @@
  */
 
 const rawBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
-export const API_BASE_URL = rawBaseUrl || (import.meta.env.DEV ? '/api' : 'http://localhost:8000/api');
+export const API_BASE_URL = rawBaseUrl || '/api';
+if (!rawBaseUrl && import.meta.env.PROD) {
+  console.warn('VITE_API_BASE_URL is not set; API calls will go to /api on this origin. Set it at build time to the deployed backend URL (e.g. https://<backend>/api).');
+}
 
 async function safeFetch(url, options) {
   try {
