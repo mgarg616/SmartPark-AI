@@ -11,7 +11,7 @@ class Settings(BaseModel):
     API_V1_STR: str = "/api"
     
     # Host & Port
-    HOST: str = os.getenv("HOST", "127.0.0.1")
+    HOST: str = os.getenv("HOST", "0.0.0.0")
     PORT: int = int(os.getenv("PORT", "8000"))
     
     # Geospatial APIs
