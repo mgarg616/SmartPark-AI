@@ -1,5 +1,7 @@
 # SMARTPARK AI — Complete End-to-End Smart Parking Management & Prediction System
 
+🌐LIVE ON: https://smartpark-ai-3ty.pages.dev
+
 [![Python 3.14](https://img.shields.io/badge/Python-3.14-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.143-009688.svg)](https://fastapi.tiangolo.com/)
 [![React 19](https://img.shields.io/badge/React-19.2-61dafb.svg)](https://react.dev/)
